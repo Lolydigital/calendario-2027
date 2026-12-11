@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário de Conteúdo 2027</title>
+<style>
+  :root{--c:#c4637f;--c2:#a64a65;--cl:#fdeef2;--borda:#f0cdd7;--tx:#3d2b31;--tx2:#7d6068;--fundo:#fffaf8;--ouro:#b98a3e;--verde:#2c7a43}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#fdeef2 0,#fffaf8 280px) no-repeat,var(--fundo);color:var(--tx);line-height:1.45}
+  .wrap{max-width:780px;margin:0 auto;padding:20px 16px 80px}
+  h1{font-size:26px;margin:6px 0 4px;color:var(--c2)}
+  .sub{color:var(--tx2);margin:0 0 16px}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:16px;margin:0 0 6px}
+  .dica{font-size:13px;color:var(--tx2);margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--borda);background:#fff;color:var(--tx);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+  .meses{position:sticky;top:0;z-index:6;background:rgba(255,250,248,.96);padding:8px 0;margin:0 -4px 10px}
+  .meses .chips{flex-wrap:nowrap;overflow-x:auto;padding:2px 4px 6px}
+  .meses .chip{flex:0 0 auto}
+  label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+  input,textarea{width:100%;border:1.5px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--tx);background:#fff}
+  input:focus,textarea:focus{outline:2px solid var(--c)}
+  textarea{resize:vertical;min-height:150px}
+  .linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.linha2{grid-template-columns:1fr}}
+  .btn{background:var(--c);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.sec{background:#fff;color:var(--c2);border:1.5px solid var(--c)}
+  .mes-tit{font-size:22px;color:var(--c2);margin:6px 0 2px}
+  .tema{color:var(--tx2);margin:0 0 10px}
+  .datas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .data{background:var(--cl);border:1px solid var(--borda);border-radius:999px;padding:4px 10px;font-size:13px}
+  .data.big{background:var(--c);color:#fff;border-color:var(--c);font-weight:700}
+  details.plano{background:#fff6e5;border:1.5px solid var(--ouro);border-radius:14px;padding:10px 14px;margin:10px 0}
+  details.plano summary{cursor:pointer;font-weight:700;color:#8f6a28}
+  details.plano ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+  details.plano li{margin-bottom:5px}
+  .grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 12px}
+  .grade .h{font-size:11px;text-align:center;color:var(--tx2);font-weight:700}
+  .grade .d{aspect-ratio:1;border:1px solid var(--borda);border-radius:8px;background:#fff;font-size:12px;padding:3px;position:relative;cursor:default}
+  .grade .d.vazio{border:0;background:transparent}
+  .grade .d.post{background:var(--cl);cursor:pointer;border-color:var(--c)}
+  .grade .d.data{background:#fff6e5;border-color:var(--ouro)}
+  .grade .d.post.data{background:var(--cl);border:2px solid var(--ouro)}
+  .grade .d i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--c)}
+  .legenda-grade{font-size:12px;color:var(--tx2);margin-bottom:6px}
+  .prog{height:8px;background:#f7dfe6;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .prog i{display:block;height:100%;background:var(--c);width:0}
+  .semana{margin:18px 0 6px;font-size:15px;font-weight:800;color:var(--c2);text-transform:uppercase;letter-spacing:.04em}
+  .stor{background:#fff8e8;border:1px dashed var(--ouro);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--tx2);margin-bottom:10px}
+  .post{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:14px;margin-bottom:10px;scroll-margin-top:70px}
+  .post.feito{opacity:.62;border-color:#bfe0c8}
+  .post .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .tag{border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;background:#fbe3ea;color:var(--c2)}
+  .tag.dt{background:var(--c);color:#fff}
+  .tag.fm{background:#eef2f7;color:#4a5a70}
+  .tag.ed{background:#fff6e5;color:#8f6a28}
+  .img{font-size:13px;color:var(--tx2);margin:0 0 8px}
+  .post pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;font-size:15px;margin:0 0 10px}
+  .post pre b{color:var(--c2)}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .mini{background:var(--cl);color:var(--c2);border:1.5px solid var(--borda);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+  .mini.ok{background:#e6f6ea;border-color:#9fd5ad;color:var(--verde)}
+  .mini.gpt{background:#e7f6f1;border-color:#a8dccd;color:#0b7a60}
+  .feitobox{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;margin-left:auto}
+  .feitobox input{width:auto}
+  .edbox{margin-bottom:10px}
+  .promptbox{background:#f3faf8;border:1px solid #a8dccd;border-radius:12px;padding:10px;margin-top:10px}
+  .promptbox pre{font-size:13px!important;margin:0 0 8px!important}
+  .aviso{font-size:12.5px;color:var(--tx2);margin-top:14px}
+  #printArea{display:none}
+  #printArea h1{font-size:26px;color:#a64a65;margin:0 0 4px}
+  #printArea h2{font-size:21px;color:#a64a65;border-bottom:2px solid #f0cdd7;padding-bottom:4px;margin:0 0 8px;break-before:page}
+  #printArea h2.primeiro{break-before:auto}
+  #printArea h3{font-size:14px;color:#a64a65;margin:14px 0 6px;text-transform:uppercase}
+  #printArea .p{border:1px solid #f0cdd7;border-radius:10px;padding:9px 12px;margin:0 0 8px;break-inside:avoid;white-space:pre-wrap;font-size:12.5px;line-height:1.4}
+  #printArea .m{font-size:11.5px;color:#7d6068;margin:0 0 4px;font-weight:700}
+  #printArea .t{font-size:12px;color:#7d6068;margin:0 0 6px}
+  @media print{
+    body>*:not(#printArea){display:none!important}
+    #printArea{display:block!important}
+    body{background:#fff!important}
+    @page{margin:15mm}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calendário de Conteúdo 2027</h1>
+  <p class="sub">O ano inteiro: o que postar, em que dia e com a legenda pronta. Escolha o seu nicho, troque a legenda do jeito que quiser e marque o que já postou.</p>
+
+  <div class="card">
+    <h2>1. Qual é o seu nicho?</h2>
+    <div class="chips" id="nichos"></div>
+    <div id="outroBox" style="display:none"><label for="outroItens">O que você vende (no plural)</label><input id="outroItens" placeholder="ex.: velas aromáticas"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Eu sou</h2>
+    <div class="chips" id="sexo" style="margin-bottom:12px"></div>
+    <div class="linha2">
+      <button class="btn" id="pdfMes" type="button">📄 Baixar este mês em PDF</button>
+      <button class="btn sec" id="pdfAno" type="button">📄 Baixar o ano todo em PDF</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Como usar</h2>
+    <p class="dica" style="margin:0">Cada semana tem 3 posts: segunda (conexão e dicas), quarta (produtos e desejo) e sexta (venda). Toque em <b>Copiar</b> e poste. Não gostou? <b>Outra legenda</b> troca por outra. Quer mudar uma palavra? <b>Editar</b> e <b>Salvar</b>: ela fica guardada. Precisa de mais? <b>ChatGPT</b> gera o prompt pronto pra legenda nova ou pra criar a arte da data.</p>
+  </div>
+
+  <div class="card">
+    <h2>Prompts pro ChatGPT: calendário completo</h2>
+    <p class="dica">Peça pro ChatGPT montar mais conteúdo, no seu estilo.</p>
+    <div class="chips" id="gptGeral"></div>
+    <div id="gptGeralSaida" class="promptbox" style="display:none"><pre id="gptGeralTxt"></pre><div class="acoes"><button class="mini" id="gptGeralCop" type="button">Copiar prompt</button><button class="mini gpt" id="gptGeralAbr" type="button">Abrir no ChatGPT</button></div></div>
+  </div>
+
+  <div class="meses"><div class="chips" id="meses"></div></div>
+  <div id="mes"></div>
+  <p class="aviso">Troque tudo que estiver entre [colchetes] por informação verdadeira do seu negócio. Não invente promoção, prazo, escassez ou depoimento. Datas de 2027 conferidas; Carnaval, Páscoa e Black Friday mudam de ano pra ano.</p>
+</div>
+<div id="printArea"></div>
+
+<script>
+const KIT={"NICHOS":{"artesanato":{"rot":"Artesanato","itens":"peças artesanais","cliente":"quem ama artesanato","dif":"Trabalho manual, feito com calma e carinho","momento":"presentear com algo único"},"semijoias":{"rot":"Semijoias e acessórios","itens":"semijoias","cliente":"quem ama semijoia","dif":"Delicadeza pra usar todo dia","momento":"um presente que brilha"},"roupas":{"rot":"Roupas e moda","itens":"looks","cliente":"quem gosta de se sentir bem","dif":"Estilo e conforto no mesmo look","momento":"montar um look especial"},"papelaria":{"rot":"Papelaria personalizada","itens":"itens de papelaria personalizada","cliente":"quem ama papelaria","dif":"Personalização do seu jeito","momento":"uma data especial"},"doces":{"rot":"Doces e encomendas","itens":"doces e encomendas","cliente":"quem ama um docinho","dif":"Capricho em cada detalhe","momento":"adoçar uma data especial"},"festa":{"rot":"Kits de festa","itens":"kits de festa","cliente":"quem está organizando uma festa","dif":"O tema que você escolher","momento":"a festa que você sonhou"},"bolsas":{"rot":"Bolsas","itens":"bolsas","cliente":"quem ama uma bolsa bonita","dif":"Acabamento caprichado","momento":"completar o look"},"beleza":{"rot":"Beleza e estética","itens":"atendimentos","cliente":"quem quer se cuidar","dif":"Atenção e cuidado com você","momento":"um momento só seu"},"bolos":{"rot":"Bolos e tortas","itens":"bolos e tortas","cliente":"quem ama um bolo bonito","dif":"Sabor e decoração que combinam com a sua festa","momento":"a mesa da sua festa"},"grafica":{"rot":"Gráfica e personalizados","itens":"personalizados","cliente":"quem quer um produto com a sua marca","dif":"Arte e acabamento feitos pro seu pedido","momento":"mostrar sua marca do jeito certo"},"outro":{"rot":"Outro","itens":"meus produtos","cliente":"quem procura qualidade","dif":"Capricho em cada detalhe","momento":"um momento especial"}},"NT":{"artesanato":{"A":["Esse crochê levou horas. A foto leva segundos. 🧶\n\nMas é na foto que você decide se vai olhar de perto.\n\n{nome} está aqui 👇\n\n{cta}","O barulho da agulha, o café esfriando do lado e mais uma peça nascendo ☕🧶\n\nHoje foi dia de {nome}.\n\n{cta}"],"I":["Quanto tempo leva pra fazer {nome}? ⏳\n\nMais do que parece: escolher o material, medir, fazer, desmanchar quando não fica perfeito e refazer.\n\nO que tem de especial: {dif}.\n\n{cta}","Por dentro do ateliê hoje 🎥\n\nVem ver como nasce {nome}, do começo ao acabamento.\n\n{cta}"],"D":["Presente de loja todo mundo ganha. Presente que alguém fez à mão pensando em você, poucos 💛\n\n{nome} é assim.\n\n{cta}","Tem peça que você coloca em casa e a casa muda 🏡\n\n{nome} pode ser essa.\n\n{cta}"],"C":["Quer encomendar {nome}? 📩\n\nMe chama com o que você tem em mente (cor, tamanho, ocasião) e eu te digo o que dá pra fazer.\n\n{cta}","Me conta pra quem é o presente e eu te ajudo a escolher 🎁\n\n{nome}\n\n{cta}"],"P":["\"Por que peça artesanal custa mais que a de loja?\" 🧶\n\nPorque a de loja sai de uma máquina em segundos. Essa saiu das minhas mãos, hora por hora.\n\n{preco}\n\n{cta}","Artesanato não é caro. É feito uma peça por vez ⏳\n\nQuando você leva {nome}, leva horas de trabalho e material escolhido com cuidado.\n\n{cta}"],"K":["Você já ficou até tarde terminando uma peça só pra entregar no prazo? 🧶 Eu sei como é: [conte uma noite assim, de verdade].\n\nÉ por isso que cada peça tem tanto significado pra mim 💛","Tem coisas feitas à máquina. E tem coisas feitas com alma 💛\n\nCada peça minha carrega um pedacinho da minha história.\n\nObrigada por valorizar o feito à mão."],"L":["Meu catálogo de peças artesanais está atualizado 🧶\n\nCada uma feita à mão, com foto e valor pra você escolher.\n\n{cta}"]},"semijoias":{"A":["Aquela joia que combina com tudo e você usa sem pensar ✨\n\nÉ essa a ideia de {nome}.\n\n{cta}","Pare de procurar o brinco perfeito. Olha {nome} 👀\n\n{cta}"],"I":["Como cuidar da sua semijoia pra ela durar mais 💎\n\n• Evite banho e piscina com ela\n• Guarde separada, num saquinho\n• Passe o perfume antes de colocar\n\nSalva pra lembrar! E olha {nome} 👇\n\n{cta}","3 jeitos de usar {nome}:\n\n1️⃣ No dia a dia, sozinha\n2️⃣ Em camadas, com outras peças\n3️⃣ Num evento, com um look mais marcante\n\nQual é o seu? 👇\n\n{cta}"],"D":["O detalhe que faz o look inteiro ✨\n\nÀs vezes não é a roupa. É a joia certa.\n\n{nome}\n\n{cta}","Presente pra quem você ama (ou pra você 😉)\n\n{nome} é daquelas que fazem a pessoa sorrir ao abrir a caixinha 🎁\n\n{cta}"],"C":["Me conta o estilo dela (ou o seu) e eu te indico a peça certa 💬\n\n{nome}\n\n{cta}","Quer {nome}? Me chama com o tamanho ou modelo que você prefere 💍\n\n{preco}\n\n{cta}"],"P":["\"Semijoia é cara?\" 💎 Depende do que você compara.\n\nUma peça que você troca toda hora, ou uma que você escolhe pra usar de verdade? Eu cuido do acabamento. {nome}.\n\n{cta}","Quer ver as opções de pagamento de {nome}? 💳 Me chama que eu te explico.\n\n{preco}\n\n{cta}"],"K":["Toda joia conta uma história 💎\n\n[Conte a história de uma peça sua ou de quem comprou, com autorização]\n\nQual joia você nunca tira? Me conta 👇","Cuidar de cada detalhe, embalar com carinho 🎁\n\nÉ assim que eu trabalho, e é assim que eu quero que você se sinta ao receber 💛"],"L":["Catálogo de semijoias atualizado 💎\n\nTodas as peças com foto e valor, pra você escolher com calma.\n\n{cta}"]},"roupas":{"A":["Aquele look que você veste e já se sente outra pessoa 💃\n\nChegou: {nome}.\n\n{cta}","Sem ideia do que vestir? 🙋‍♀️ Olha esse look: {nome}.\n\n{cta}"],"I":["Como eu monto um look com {nome} 👗\n\n1️⃣ A peça principal\n2️⃣ O acessório certo\n3️⃣ O calçado que fecha\n\nQuer ajuda pra montar o seu? Me chama.\n\n{cta}","Tamanho, caimento e tecido de {nome} 📏\n\nTem dúvida? Me manda sua medida que eu te digo o que fica melhor em você.\n\n{cta}"],"D":["Roupa boa não é a mais cara. É a que você veste e se sente bem ✨\n\n{nome}\n\n{cta}","Pra aquele evento que você ainda não sabe o que vestir 👀\n\n{nome}\n\n{cta}"],"C":["Manda sua medida no WhatsApp que eu vejo o tamanho certo de {nome} 📲\n\n{preco}\n\n{cta}","Quer provar {nome}? 💬 Me chama que eu te mostro mais fotos e te falo do caimento.\n\n{cta}"],"P":["Peça boa é a que você usa de verdade 👗\n\nFaz a conta comigo: quantas vezes você vai vestir {nome}? 😉\n\n{preco}\n\n{cta}","\"Achei caro.\" 🙋‍♀️ Entendo! Me chama que eu te mostro opções que cabem no que você quer investir.\n\n{cta}"],"K":["Se vestir bem não é vaidade, é se sentir bem em quem você é 💃\n\nO que você veste quando precisa de confiança? Me conta 👇","Por trás de cada look tem uma escolha: tecido, caimento, cor ✨\n\n[Conte por que você escolhe cada peça da sua loja]\n\nObrigada por confiar no meu olhar 💛"],"L":["Catálogo de looks atualizado 👗\n\nTodas as peças com foto, tamanho e valor.\n\nEscolhe e me chama pra confirmar a medida.\n\n{cta}"]},"papelaria":{"A":["Sua festa merece um tema inteiro, até no último convite 🎀\n\nOlha {nome}.\n\n{cta}","Papelaria personalizada que parece feita pra você, porque foi 💌\n\n{nome}\n\n{cta}"],"I":["Como funciona pedir {nome} 📝\n\n1️⃣ Você me conta o tema\n2️⃣ Eu faço a arte e te mostro\n3️⃣ Você aprova e eu preparo tudo\n\nSimples e sem dor de cabeça.\n\n{cta}","O que faz a papelaria personalizada ficar diferente 🔎\n\nCor, fonte, acabamento... em {nome}, tudo combina com o seu tema.\n\n{cta}"],"D":["Imagina a mesa da festa toda combinando 🎉\n\n{nome}\n\n{cta}","Lembrancinha que a pessoa guarda ❤️\n\n{nome}\n\n{cta}"],"C":["Me conta o tema e a data da sua festa que eu te passo prazo e valor 📅\n\n{nome}\n\n{cta}","Quer {nome}? Me chama já com o tema que a gente começa a pensar na arte 🎨\n\n{preco}\n\n{cta}"],"P":["\"Por que personalizado custa mais?\" 🎀\n\nPorque ninguém mais vai ter igual. Cada arte é feita pra você.\n\n{preco}\n\n{cta}","Comprar pronto é mais barato. Mas e quando não combina com a sua festa? 😅\n\n{nome} é feito pra combinar.\n\n{cta}"],"K":["Papelaria personalizada é detalhe: cada cor, cada fonte, cada tema 🎀\n\n[Conte o que você mais ama no processo de criar uma arte]\n\nQual foi a festa mais bonita que você já viu? 👇","Quando alguém me manda foto da festa com a minha arte na mesa, o coração enche 🥹\n\nObrigada por me deixar fazer parte de momentos tão especiais 💛"],"L":["Catálogo de temas atualizado 🎀\n\nEscolhe o tema, me conta a data da festa e eu faço a arte.\n\n{cta}"]},"doces":{"A":["Quem resiste a isso? 🍫 Eu que não.\n\nHoje tem {nome}.\n\n{cta}","Cheiro de doce saindo da cozinha 🧁 Quem tá com vontade levanta a mão 🙋‍♀️\n\n{nome}\n\n{cta}"],"I":["O que vai em {nome} 🍰\n\nSabor, tamanho, tudo que você precisa saber antes de pedir.\n\nDúvida? É só perguntar.\n\n{cta}","Com quanta antecedência encomendar {nome}? ⏰\n\nMe chama com a data do seu evento que eu te falo.\n\n{cta}"],"D":["Aquele docinho que faz a festa ficar mais gostosa 🎂\n\n{nome}\n\n{cta}","Uma caixinha, um sorriso. Presente que todo mundo gosta de ganhar 🎁\n\n{nome}\n\n{cta}"],"C":["Tem evento chegando? 📅 Me conta a data e a quantidade que eu te passo o valor de {nome}.\n\n{cta}","Encomenda de {nome}: me chama com data, quantidade e sabor 💬\n\n{preco}\n\n{cta}"],"P":["\"Doce caseiro tá caro?\" 🍫 Cada um leva ingrediente, tempo e cuidado feito na mão.\n\n{nome} não é só açúcar: é trabalho.\n\n{preco}\n\n{cta}","Doce de festa é o que todo mundo lembra 🎂\n\nSe a ideia é fazer bonito, {nome} é pra isso.\n\n{preco}\n\n{cta}"],"K":["Cozinhar com carinho tem um segredo: pensar em quem vai comer 🍫\n\n[Conte de onde veio a sua receita ou quem te ensinou]\n\nQual doce traz memória boa pra você? 👇","Cada caixinha que sai daqui leva um pedacinho de cuidado 🎁\n\nObrigada por confiar nas minhas encomendas 💛"],"L":["Catálogo de doces e encomendas 🍰\n\nVeja os sabores e tamanhos e me chama com a data do seu evento.\n\n{cta}"]},"festa":{"A":["Qual o tema da festa? 🎈 Me conta nos comentários!\n\nTenho {nome} pra isso.\n\n{cta}","Festa pronta sem estresse 🎉\n\n{nome}\n\n{cta}"],"I":["O que vem em {nome} 🎁\n\nMe chama que eu te mando a lista completa e as opções de tema.\n\n{cta}","Como pedir o kit de festa 🎈\n\n1️⃣ Escolha o tema\n2️⃣ Me diga quantos convidados\n3️⃣ Eu te passo o orçamento\n\n{cta}"],"D":["Imagina a mesa montada, tudo combinando, e você só aproveitando a festa 🥹\n\n{nome}\n\n{cta}","Festa que fica na memória 📸\n\n{nome}\n\n{cta}"],"C":["Me conta o tema e a data da festa 📅 que eu vejo o que posso fazer com {nome}.\n\n{cta}","Quer {nome}? Me chama com o número de convidados 💬\n\n{preco}\n\n{cta}"],"P":["\"Dá pra ficar mais barato?\" 🎈 Dá pra ajustar o kit ao seu orçamento. Me conta quanto você quer investir.\n\n{cta}","Quanto custa uma festa que dá dor de cabeça? 😅 {nome} existe pra você não ter essa dor.\n\n{preco}\n\n{cta}"],"K":["Montar a festa de alguém é cuidar de um dia que vai ficar na memória 🎈\n\n[Conte a festa que mais te emocionou montar]\n\nObrigada por me deixar fazer parte 💛","Qual foi a sua festa de aniversário preferida? 🎂 Me conta 👇\n\nEu amo ouvir histórias de festa!"],"L":["Catálogo de kits de festa atualizado 🎉\n\nEscolhe o tema, me conta quantos convidados e eu te passo o orçamento.\n\n{cta}"]},"bolsas":{"A":["A bolsa que cabe tudo e ainda combina com o look 👜\n\nOlha {nome}.\n\n{cta}","Cansada de bolsa que não cabe nada? 🙋‍♀️\n\n{nome}\n\n{cta}"],"I":["O que cabe em {nome} 👜\n\nCelular, carteira, chaves, batom... Vem ver por dentro 👇\n\n{cta}","Detalhes de {nome}: tamanho, alça, fechamento e acabamento 🔍\n\nAlguma dúvida? Pergunta!\n\n{cta}"],"D":["A bolsa certa muda o look 💫\n\n{nome}\n\n{cta}","Presente de quem entende de bolsa 🎁\n\n{nome}\n\n{cta}"],"C":["Quer {nome}? Me chama que eu te mando mais fotos e as cores 📲\n\n{preco}\n\n{cta}","Me conta o que você carrega na bolsa e eu te indico a certa 💬\n\n{nome}\n\n{cta}"],"P":["Bolsa boa é a que você usa todo dia 👜 Faz a conta de quantas vezes você vai usar {nome}.\n\n{preco}\n\n{cta}","\"Tá caro pra uma bolsa.\" Entendo! Me chama que eu te mostro opções pra cada bolso 💛\n\n{cta}"],"K":["A bolsa que acompanha a gente em todo lugar também tem história 👜\n\n[Conte como você escolhe o material e o modelo de cada bolsa]\n\nO que você nunca esquece de levar na bolsa? 👇","Cada bolsa passa pelas minhas mãos antes de chegar até você 💛\n\nObrigada por valorizar o trabalho feito com cuidado."],"L":["Catálogo de bolsas atualizado 👜\n\nTodos os modelos com foto, cores e valor.\n\n{cta}"]},"beleza":{"A":["Quando foi a última vez que você cuidou de você? 💆‍♀️\n\n{nome}\n\n{cta}","Seu momento merece prioridade ✨\n\n{nome}\n\n{cta}"],"I":["Como é {nome} ✨\n\nMe chama que eu te explico o que é, quanto tempo leva e como se preparar.\n\n{cta}","Dúvidas sobre {nome}? 🙋‍♀️\n\nPergunta aqui nos comentários, eu respondo todas.\n\n{cta}"],"D":["Sair do atendimento se sentindo bem de verdade 💛\n\n{nome}\n\n{cta}","Você cuida de todo mundo. E quem cuida de você? 🥹\n\n{nome}\n\n{cta}"],"C":["Quer agendar {nome}? Me chama com o melhor dia e horário pra você 📆\n\n{preco}\n\n{cta}","Me conta o que você quer melhorar que eu te indico o ideal 💬\n\n{nome}\n\n{cta}"],"P":["\"Será que vale o investimento?\" 💆‍♀️ Cuidar de você não é gasto. Me chama que eu te explico o que está incluído em {nome}.\n\n{preco}\n\n{cta}","Quer ver as formas de pagamento de {nome}? 💳 Me chama que eu te explico.\n\n{cta}"],"K":["Cuidar do outro também é uma forma de amor 💛\n\n[Conte por que você escolheu trabalhar com beleza]\n\nQuando foi a última vez que você teve um momento só seu? 👇","Quando quem vem sai se sentindo bem, o meu dia fica completo ✨\n\nObrigada por confiar em mim pra cuidar de você 💛"],"L":["Meus serviços estão no catálogo 💆‍♀️\n\nVeja as opções, escolha e me chame pra agendar.\n\n{cta}"]},"bolos":{"A":["Bolo bonito faz a festa parar pra tirar foto 📸\n\nHoje é dia de {nome}.\n\n{cta}","Qual sabor você escolheria? 🍰 Me conta nos comentários!\n\n{nome}\n\n{cta}"],"I":["Como encomendar {nome} 🎂\n\n1️⃣ Me conta a data e o número de convidados\n2️⃣ Escolhe sabor, recheio e decoração\n3️⃣ Eu te passo valor e prazo\n\n{cta}","Quantas fatias rende {nome}? 🍰 Me conta quantos convidados e eu te indico o tamanho certo.\n\n{cta}"],"D":["Aquele momento do parabéns, com o bolo na mesa e todo mundo cantando 🥹🎶\n\n{nome}\n\n{cta}","Bolo bonito que também é gostoso: é isso que eu quero entregar com {nome} 🍫\n\n{cta}"],"C":["Festa chegando? 📅 Me chama com a data e eu confirmo se consigo fazer {nome}.\n\n{cta}","Quer {nome}? Me manda o tema, o número de convidados e o sabor que você sonhou 💬\n\n{preco}\n\n{cta}"],"P":["\"Por que bolo confeitado custa o que custa?\" 🎂\n\nIngrediente de qualidade, horas de preparo e decoração feita à mão. Não é só massa e cobertura.\n\n{preco}\n\n{cta}","Bolo barato pode sair caro se a festa perde o brilho 😅\n\n{nome} é pra quem quer fazer bonito.\n\n{cta}"],"K":["Tem bolo que é só bolo. E tem bolo que vira lembrança 🎂\n\n[Conte um bolo ou festa que ficou marcado pra você]\n\nQual o bolo da sua infância? 👇","Decorar um bolo é paciência, e cada detalhe é feito com carinho 🥰\n\nObrigada por confiar a sua festa a mim 💛"],"L":["Catálogo de bolos atualizado 🎂\n\nSabores, tamanhos e decorações pra você escolher.\n\n{cta}"]},"grafica":{"A":["Sua marca merece ser lembrada 🖨️\n\nOlha {nome}.\n\n{cta}","Cartão, adesivo, caneca, sacola... qual dessas você ainda não tem com a sua marca? 👀\n\n{nome}\n\n{cta}"],"I":["Como pedir {nome} 🖨️\n\n1️⃣ Você me manda a ideia ou a logo\n2️⃣ Eu preparo a arte e te mostro\n3️⃣ Você aprova e eu produzo\n\n{cta}","O que muda no acabamento? 🔍 Papel, cor, corte... em {nome}, cada detalhe conta.\n\n{cta}"],"D":["Embalagem bonita faz o cliente lembrar de você 💌\n\n{nome}\n\n{cta}","Quando o produto chega com a sua marca, ele parece mais profissional ✨\n\n{nome}\n\n{cta}"],"C":["Me manda a sua logo e a ideia que eu te passo o orçamento de {nome} 📩\n\n{cta}","Quer {nome}? Me conta a quantidade e o tamanho que você precisa 💬\n\n{preco}\n\n{cta}"],"P":["\"Na outra gráfica é mais barato.\" 🖨️ Pode ser! Compara o papel, o acabamento e se a arte está incluída.\n\n{nome}\n\n{cta}","Material barato pode estragar a imagem da sua marca 😬 Invista no que representa o seu trabalho.\n\n{preco}\n\n{cta}"],"K":["Cada arte que sai da minha mesa leva o sonho de alguém 🖨️\n\n[Conte a história de um cliente que você ajudou a mostrar a marca]\n\nObrigada por confiar a sua marca a mim 💛","Por trás de cada impressão tem uma prova, um ajuste, um olhar atento 🔍\n\nÉ esse cuidado que eu quero que você sinta no resultado."],"L":["Catálogo de produtos atualizado 🖨️\n\nVeja o que eu faço, escolha e me chame com a sua ideia.\n\n{cta}"]}},"TF":{"A":["👀 Você já viu {nome}?\n\nChegou por aqui e já tá chamando atenção.\n\n{cta}","{cliente}, para tudo e olha isso 👇\n\n{nome} está disponível agora.\n\n{cta}","Pergunta rápida: o que você mais procura em {itens}? 👇\n\nResponde aqui que eu te mostro {nome}.\n\n{cta}","Novidade por aqui 🆕\n\n{nome} chegou e eu não queria que você ficasse sabendo por último.\n\n{cta}","Pensando em {momento}? 💭\n\nOlha só {nome}.\n\n{cta}"],"I":["Os bastidores de {nome} 🎬\n\nO que tem de especial: {dif}.\n\nSalva esse post pra lembrar depois 📌\n\n{cta}","3 motivos pra {cliente} gostar de {nome}:\n\n1️⃣ {dif}\n2️⃣ Você fala direto comigo\n3️⃣ Eu te explico cada detalhe antes de você decidir\n\n{cta}","A pergunta que eu mais recebo sobre {nome}: \"como funciona?\" 🙋‍♀️\n\nÉ simples: você me chama, me conta o que quer e eu te explico tudo.\n\n{preco}\n\n{cta}","Detalhes que você só percebe de perto 🔍\n\nEm {nome}, o que tem de especial é: {dif}.\n\nDesliza pra ver ➡️\n\n{cta}","Você sabe o que tem por trás de {nome}? 🤔\n\n{dif}. É isso que eu coloco em tudo que faço.\n\n{cta}"],"D":["Imagina ter {nome} por aí 🥹\n\n{dif}, pensado pra {cliente}.\n\n{preco}\n\n{cta}","Sabe o que eu mais quero ouvir de quem compra comigo? \"Ficou lindo!\" 🥰\n\n[Cole aqui o depoimento real de quem comprou]\n\n{cta}","Você merece {itens} que contam uma história 💫\n\n{nome} é assim: pensado pra ser lembrado.\n\n{cta}","Tem coisa que a gente olha e já sente: é pra mim 💛\n\nSe {nome} fez isso com você, vem conversar.\n\n{cta}","{momento}: é pra isso que {nome} existe ✨\n\n{dif}.\n\n{cta}"],"C":["Quer {nome}? É só me chamar 👇\n\n{preco}\n\n{cta}\n\nMe conta o que você quer e eu te passo os detalhes.","Quer garantir o seu? 📆\n\nMe chama que eu confirmo a disponibilidade de {nome}.\n\n{cta}","Passo a passo pra pedir {nome}:\n\n1️⃣ Me chama\n2️⃣ Me conta o que você quer\n3️⃣ Eu te passo valor e prazo\n\nSimples assim 💛\n\n{cta}","Se {nome} fez seu coração bater mais forte, me chama agora 💬\n\n{preco}\n\n{cta}","Dúvida sobre {nome}? Manda pra mim! 💬\n\nResponder é comigo, sem robô.\n\n{cta}"],"P":["\"Tá caro.\" 🙋‍♀️ Já ouvi isso. E sabe o que eu respondo?\n\nQue {nome} não é só o produto: é o material, o tempo e o cuidado que tem por trás.\n\nSe fizer sentido pra você, me chama 💛\n\n{cta}","Por que {itens} custam o que custam 👇\n\n• Material de qualidade\n• Tempo de trabalho\n• {dif}\n\nVocê paga por tudo isso, não só pelo produto.\n\n{preco}\n\n{cta}","Quanto vale {nome} pra você? 🤔\n\nEu não vendo o mais barato. Vendo {dif}. Se é isso que você procura, estou aqui.\n\n{cta}","Quer saber as formas de pagamento de {nome}? 💳\n\nMe chama e eu te explico as opções.\n\n{preco}\n\n{cta}"],"K":["Trabalhar com {itens} não é só vender: é tempo, cuidado e um pedacinho de mim em cada pedido 💛\n\nObrigada por apoiar o meu trabalho.\n\nConta aqui: o que te fez chegar até mim? 👇","Eu comecei com {itens} porque [conte o motivo real] ✨\n\nHoje cada pedido significa muito pra mim.\n\nE você, o que te trouxe aqui? 👇","Um dia de trabalho por aqui 🌷\n\n[Conte 3 coisas reais que você faz no seu dia: separo, preparo, embalo...]\n\nÉ isso que tem por trás de cada pedido.\n\nQuem aí também trabalha em casa? 🙋‍♀️","Hoje eu quero só agradecer 🥹\n\nCada mensagem, cada pedido, cada indicação mexe comigo.\n\nObrigada por acreditar no meu trabalho 💛","[Conte um dia difícil real que você já passou no seu trabalho]\n\nMas é por causa de quem apoia que eu sigo 💛\n\nVocê também já passou por isso? Me conta 👇","Pergunta pra você: o que você mais gosta em {itens}? 💭\n\nResponde aqui, quero te conhecer melhor 💛"],"L":["Meu catálogo está atualizado! 🛍️\n\n{itens} com foto, valor e tudo que você precisa pra escolher com calma.\n\n{cta}","Quer ver tudo o que eu faço num lugar só? 👀\n\nÉ só abrir o catálogo, escolher e me chamar.\n\n{cta}","Chegou novidade no catálogo 🆕\n\nJá viu? {nome} está lá, com foto e valor.\n\n{cta}","Como pedir pelo meu catálogo 🛒\n\n1️⃣ Abre o link\n2️⃣ Escolhe o que você mais gostou\n3️⃣ Me chama que eu confirmo tudo\n\nSimples assim 💛\n\n{cta}","Salva esse post 📌 Quando você precisar de {itens}, o catálogo está sempre aqui.\n\n{cta}","Quem ama {itens}, o catálogo é pra você ❤️\n\nTem foto, preço e é só chamar.\n\n{preco}\n\n{cta}"]}};
+const ANO=2027;
+const NICHOS=KIT.NICHOS,NT=KIT.NT,TF=KIT.TF;
+const OBJ={A:"Atenção",I:"Interesse",D:"Desejo",K:"Conexão",L:"Produtos",P:"Objeção de preço",C:"Ação"};
+const FMT={A:"Reels",I:"Carrossel",D:"Foto",K:"Foto",L:"Carrossel",P:"Carrossel",C:"Stories"};
+const DIAS=["Seg","Qua","Sex"],DIANUM={Seg:1,Qua:3,Sex:5};
+const DEFOBJ={Seg:["K","I","A"],Qua:["L","D"],Sex:["C","P","D"]};
+const NV={
+artesanato:{presente:"uma peça feita à mão",pascoa:"uma peça de Páscoa feita à mão",crianca:"uma peça feita à mão pra criança",mostrar:"a peça pronta de perto e as mãos trabalhando"},
+semijoias:{presente:"uma semijoia delicada",pascoa:"uma semijoia de presente",crianca:"uma peça delicada pra mãe e filha",mostrar:"a peça de perto sobre um fundo claro"},
+roupas:{presente:"um look especial",pascoa:"um look pro domingo de Páscoa",crianca:"um look pra mãe e filho combinarem",mostrar:"o look no cabide, na arara ou vestido (sem mostrar o rosto)"},
+papelaria:{presente:"um kit de papelaria personalizada",pascoa:"lembrancinhas de Páscoa personalizadas",crianca:"uma festa infantil toda personalizada",mostrar:"a arte aplicada numa mesa de festa"},
+doces:{presente:"uma caixa de doces",pascoa:"ovos e caixas de Páscoa",crianca:"docinhos pra festa infantil",mostrar:"o doce de perto, com luz lateral"},
+festa:{presente:"um kit de festa",pascoa:"uma mesa de Páscoa decorada",crianca:"uma festa infantil completa",mostrar:"a mesa montada e os detalhes da decoração"},
+bolsas:{presente:"uma bolsa",pascoa:"uma bolsa de presente",crianca:"uma bolsa pra passear com as crianças",mostrar:"a bolsa aberta, mostrando o interior"},
+beleza:{presente:"um momento de cuidado",pascoa:"um momento só seu",crianca:"um dia de cuidado pra mãe",mostrar:"o ambiente limpo e o resultado do atendimento (sem rosto, se preferir)"},
+bolos:{presente:"um bolo especial",pascoa:"bolos e tortas de Páscoa",crianca:"um bolo de aniversário infantil",mostrar:"o bolo inteiro e uma fatia cortada"},
+grafica:{presente:"um brinde personalizado",pascoa:"embalagens e etiquetas de Páscoa",crianca:"lembrancinhas personalizadas",mostrar:"o impresso de perto e o processo de produção"},
+outro:{presente:"um presente feito com carinho",pascoa:"um presente feito com carinho",crianca:"um presente feito com carinho",mostrar:"o produto de perto, bem iluminado"}
+};
+const IMG={
+A:"Comece com {mostrar}, com a primeira frase grande na tela.",
+I:"Mostre {mostrar} e explique em 3 passos curtos (carrossel ou vídeo).",
+D:"Mostre {mostrar} em uso ou no resultado final.",
+K:"Uma foto real sua, da sua mesa ou do processo. Dá pra fazer sem mostrar o rosto.",
+L:"3 a 4 fotos de {mostrar}, uma por tela, com o valor.",
+P:"Mostre {mostrar} e o trabalho que existe por trás do valor.",
+C:"Foto de {mostrar}, com o jeito de te chamar bem claro."
+};
+const STORIES=[
+"Stories da semana (1 por dia): enquete sobre o produto favorito · bastidor de um pedido sendo separado · caixinha de perguntas · print de elogio de quem comprou (com autorização) · link do catálogo.",
+"Stories da semana (1 por dia): mostre o produto de perto · 'escolhe entre A ou B' · um dia de trabalho em 3 stories · resposta a uma dúvida que você recebeu · convite pro WhatsApp.",
+"Stories da semana (1 por dia): o produto em uso · contagem de uma novidade · bastidor da embalagem · enquete de cor ou modelo · lembrete de como pedir.",
+"Stories da semana (1 por dia): 'mito ou verdade' do seu nicho · produto mais pedido da semana · um antes e depois · agradecimento a quem comprou · catálogo atualizado."];
+const ARTE=["tons de dourado e branco, brilhos suaves, sensação de recomeço","confete, serpentina e cores vibrantes, clima de festa","flores em lilás e rosa (Dia da Mulher) e elementos suaves de Páscoa","flores, laços e tons de rosa e dourado, clima de carinho (Dia das Mães chegando)","flores e laços em rosa suave, clima de homenagem às mães","vermelho e rosa, corações (Namorados) e bandeirinhas coloridas (festa junina)","cores quentes e alegres, clima de amizade e férias","azul, cinza e tons terrosos, discreto e elegante (Dia dos Pais)","flores coloridas, verde e luz natural, clima de primavera","rosa suave e respeitoso (Outubro Rosa), balões coloridos (crianças), maçã (professor)","preto e dourado, clima de Black Friday","vermelho, verde e dourado com luzes de Natal; branco e prata pro Réveillon"];
+// Estrutura do ano: [vaga, objetivo, formato, data publicar, legenda base, legenda alternativa]
+const MESES=[
+{n:"Janeiro",tema:"Recomeço: o ano começa com energia",datas:[["01/01","Ano Novo"]],posts:[
+["1Seg","K","Foto","01/01","Começando 2027 agradecendo 🥹\n\nObrigada por cada pedido, cada mensagem e cada indicação do ano que passou.\n\nEsse ano eu quero fazer ainda mais por você 💛\n\nQual é o seu desejo pra 2027? Me conta nos comentários 👇","Ano novo, chances novas ✨\n\n2027 chegou e eu estou animada pra te mostrar o que vem por aí.\n\nQual é a sua palavra pra esse ano? Escreve aí 👇"],
+["1Qua","L","Carrossel","","Catálogo de {mes} atualizado ✨\n\nNovidades de {itens} pra começar o ano, com foto e valor pra você escolher com calma.\n\n{cta}"],
+["1Sex","D","Foto","","Ano novo, {itens} novos? ✨\n\nTem coisa que a gente se dá de presente só porque merece.\n\nO que você escolheria pra começar o ano? 👇\n\n{cta}"],
+["2Qua","I","Carrossel","","3 dicas pra escolher {itens} sem se arrepender 💡\n\n1️⃣ Veja o acabamento de perto\n2️⃣ Pergunte tudo antes de decidir\n3️⃣ Escolha o que combina com o seu dia a dia\n\nSalva pra lembrar 📌\n\n{cta}"],
+["3Seg","A","Reels","","3 motivos pra {cliente} começar o ano com {nome} 👀\n\n1️⃣ [Motivo real 1]\n2️⃣ [Motivo real 2]\n3️⃣ [Motivo real 3]\n\n{cta}"],
+["4Sex","C","Stories","","Última semana de {mes} 📅\n\nSe tem algo no catálogo que você ainda está pensando, me chama que eu te ajudo a decidir.\n\n{cta}"]]},
+{n:"Fevereiro",tema:"Carnaval e volta à rotina",datas:[["06/02","Carnaval (06 a 10/02)"]],posts:[
+["1Seg","K","Stories","06/02","Carnaval chegando 🎭✨\n\nVocê vai pra folia ou vai descansar? Responde aqui 👇\n\nE se for descansar, aproveita pra ver as novidades: {cta}"],
+["1Qua","L","Carrossel","","Novidades de {mes} ✨\n\n{itens} com foto e valor, pra você ver antes do feriadão.\n\n{cta}"],
+["2Sex","A","Reels","","Folia ou descanso? 🎭\n\nQualquer que seja o seu Carnaval, tem {presente} esperando por você.\n\n{cta}"],
+["3Seg","K","Foto","","Pós-Carnaval: a rotina volta e eu também 💪\n\nObrigada a quem me escreveu antes do feriado. {mes} segue com novidade.\n\nComo foi o seu Carnaval? Me conta 👇"],
+["3Qua","I","Carrossel","","Dicas pra organizar {mes} 📅\n\n1️⃣ Veja o que você precisa pra essa fase do ano\n2️⃣ Escolha com antecedência\n3️⃣ Me chame antes pra eu te ajudar a planejar\n\n{cta}"],
+["4Sex","C","Stories","","Fim de {mes} 📅\n\nQuer encomendar o que você viu? Me chama com o modelo e eu confirmo a disponibilidade.\n\n{cta}"]]},
+{n:"Março",tema:"Dia da Mulher, Dia do Consumidor e Páscoa",datas:[["08/03","Dia da Mulher*"],["15/03","Dia do Consumidor"],["28/03","Páscoa"]],plano:{t:"Plano: Dia da Mulher · 08/03",s:["26/02 · Aquecimento: mostre os presentes e pergunte quem é a mulher que inspira você","01/03 · Semana da data: carrossel de ideias de presente + enquete nos stories","05/03 · Última chamada: avise a data limite real pra entregar a tempo","08/03 · No dia: post de homenagem, sem vender forte","09/03 · Pós: agradeça e peça foto ou depoimento de quem recebeu (com autorização)"]},posts:[
+["1Seg","K","Foto","26/02","Dia da Mulher chegando 💐\n\nQuem é a mulher que te inspira? Marca ela aqui 💛"],
+["1Qua","L","Carrossel","01/03","Presente pro Dia da Mulher 🎁\n\nSeparei {itens} que emocionam, com foto e valor pra você escolher.\n\n{cta}"],
+["2Seg","D","Foto","08/03","Feliz Dia da Mulher 💐\n\nPor todas que trabalham, criam, cuidam e se reinventam todo dia.\n\nHoje eu quero te lembrar: você merece ser valorizada, e se presentear faz parte 💛\n\n{cta}","Hoje é o seu dia 💐\n\nSe ninguém te falou ainda: você faz diferença 💛\n\nSe quiser se presentear, tem {presente} esperando.\n\n{cta}"],
+["3Seg","P","Stories","15/03","Dia do Consumidor 🛍️\n\n[Se você fizer uma condição especial de verdade, descreva aqui: combo, brinde, frete. Se não fizer, troque por: 'Obrigada por escolher comprar de um negócio pequeno']\n\n{cta}"],
+["4Qua","A","Reels","19/03","Páscoa chegando 🐣\n\nJá pensou em {pascoa}?\n\nMe conta o que você procura que eu te ajudo.\n\n{cta}"],
+["4Sex","K","Foto","28/03","Feliz Páscoa 🐣\n\nQue seja um dia de paz e mesa cheia. Obrigada por estar por aqui 💛"]]},
+{n:"Abril",tema:"Aquecimento pro Dia das Mães",datas:[["21/04","Tiradentes (feriado)"],["28/04","Dia da Sogra"]],posts:[
+["1Seg","A","Reels","","Dia das Mães chegando 💐 Já escolheu o presente?\n\nUma ideia: {presente}.\n\nQual combina com a sua mãe? 👇\n\n{cta}"],
+["1Sex","K","Stories","","Qual presente a sua mãe mais gostou de ganhar? 💭\n\nMe conta aqui, eu quero ouvir 💛"],
+["2Qua","L","Carrossel","","Catálogo Dia das Mães ✨\n\n{itens} pra presentear, com foto e valor. Escolhe com calma e me chama.\n\n{cta}"],
+["3Seg","I","Carrossel","","Como escolher o presente pra sua mãe 💐\n\n1️⃣ Pense no que ela usa ou gosta no dia a dia\n2️⃣ Escolha algo que ela não compraria pra si\n3️⃣ Capriche na embalagem e no cartão\n\nMe conta como ela é que eu indico 👇\n\n{cta}"],
+["3Sex","P","Foto","","Presente que emociona não precisa pesar no bolso 🎁\n\nTenho opções pra vários valores.\n\n[Coloque a faixa de valor real: a partir de R$ X]\n\n{cta}"],
+["4Qua","C","Stories","25/04","Encomendas pro Dia das Mães 📅\n\nMe chama até [coloque a sua data limite real] pra eu garantir o prazo.\n\n{cta}"]]},
+{n:"Maio",tema:"Dia das Mães: o mês da maior data",datas:[["01/05","Dia do Trabalho"],["09/05","Dia das Mães*"]],plano:{t:"Plano: Dia das Mães · 09/05",s:["25/04 · Aquecimento: ideias de presente e enquete 'qual o estilo da sua mãe'","30/04 · Catálogo completo e passo a passo de como pedir","05/05 · Última chamada: use a sua data limite real de entrega","09/05 · No dia: homenagem, sem vender forte","10/05 · Pós: agradeça e peça foto de quem presenteou (com autorização)"]},posts:[
+["1Seg","A","Reels","01/05","Faltam poucos dias pro Dia das Mães 💐\n\nJá escolheu? Se não, me chama que eu te ajudo a acertar no presente.\n\n{cta}","Dia das Mães é domingo 💐\n\nSe você ainda não escolheu, me chama que eu te ajudo a acertar em {presente}.\n\n{cta}"],
+["1Qua","L","Carrossel","","Catálogo Dia das Mães completo 🛍️\n\n{itens} com foto e valor. Escolhe o que combina com ela e me chama.\n\n{cta}","Presentes pra mãe: catálogo aberto 🛍️\n\nVeja {itens}, escolha e me chame.\n\n{cta}"],
+["1Sex","C","Reels","","Como pedir o presente da sua mãe 🎁\n\n1️⃣ Escolhe no catálogo\n2️⃣ Me chama\n3️⃣ Eu confirmo disponibilidade e prazo\n\nPedidos até [sua data limite real].\n\n{cta}"],
+["2Seg","D","Foto","09/05","Feliz Dia das Mães 💐\n\nPor todas as mães, madrastas, avós, tias e as que cuidam como mãe.\n\nObrigada por me deixarem participar dessa data tão especial 💛","Mãe é presente todos os dias 💐\n\nHoje, uma homenagem a todas que cuidam, ensinam e amam sem medir esforço.\n\nFeliz Dia das Mães! 💛"],
+["2Qua","K","Stories","10/05","Obrigada pelas mães que receberam seus presentes 🥹\n\n[Mostre 2 ou 3 fotos reais de pedidos entregues, com autorização]\n\nIsso me emociona demais 💛"],
+["3Sex","L","Carrossel","","O catálogo continua aberto 🛍️\n\nSe você não achou o ideal, me chama que eu te mostro outras opções.\n\n{cta}"]]},
+{n:"Junho",tema:"Dia dos Namorados e Festas Juninas",datas:[["12/06","Dia dos Namorados*"],["13/06","Santo Antônio"],["24/06","São João"]],plano:{t:"Plano: Dia dos Namorados · 12/06",s:["02/06 · Aquecimento: ideias de presente de casal e enquete","07/06 · Catálogo de presentes e como pedir","09/06 · Última chamada: data limite real de entrega","12/06 · No dia: mensagem de amor, sem vender forte","13/06 · Pós: agradeça e mostre presentes entregues (com autorização)"]},posts:[
+["1Seg","A","Reels","02/06","Dia dos Namorados chegando ❤️\n\nPresente pra quem você ama: {presente}.\n\nQual você daria? 👇\n\n{cta}","Presente de Namorados: {presente} 🎁\n\nPra quem você ama, com carinho.\n\n{cta}"],
+["1Qua","L","Carrossel","07/06","Catálogo Dia dos Namorados ❤️\n\n{itens} pra presentear quem você ama, com foto e valor.\n\n{cta}"],
+["1Sex","C","Stories","09/06","Pedidos pro Dia dos Namorados 📅\n\nMe chama até [sua data limite real] pra eu garantir a entrega a tempo.\n\n{cta}"],
+["2Seg","D","Foto","12/06","Feliz Dia dos Namorados ❤️\n\nAmor também é cuidar, rir junto e estar presente.\n\nQue o seu dia seja leve 💛","Feliz Dia dos Namorados ❤️\n\nAmar é escolher, todos os dias.\n\nQue o seu dia seja cheio de carinho 💛"],
+["3Qua","A","Reels","","Arraiá chegando 🎉\n\n{itens} também entram na festa junina.\n\nVai de xadrez ou de vestido? Me conta 👇\n\n{cta}"],
+["4Sex","K","Foto","","Metade do ano! 🥹\n\nObrigada pelo apoio no primeiro semestre. [Conte uma conquista real sua]\n\nSegundo semestre vem com tudo 💛"]]},
+{n:"Julho",tema:"Metade do ano e amizade",datas:[["20/07","Dia do Amigo"],["26/07","Dia dos Avós"]],posts:[
+["1Seg","K","Foto","","Julho: metade do ano 🌷\n\n[Faça um balanço sincero: o que deu certo, o que você aprendeu]\n\nObrigada por fazer parte 💛"],
+["2Qua","D","Foto","20/07","Dia do Amigo 🤝\n\nPresente pra quem a gente adora: {presente}.\n\nMarca aqui a amizade que merece um presente 👇\n\n{cta}"],
+["2Sex","L","Carrossel","","Catálogo de presentes 🎁\n\n{itens} pra presentear a amizade de anos, com foto e valor.\n\n{cta}"],
+["3Seg","A","Reels","","Férias de julho chegando ☀️\n\nTempo livre é bom pra organizar o que você deixou pra depois.\n\nJá viu as novidades? 👇\n\n{cta}"],
+["3Qua","I","Carrossel","","3 jeitos de aproveitar julho com {itens} 💡\n\n1️⃣ [Dica real 1]\n2️⃣ [Dica real 2]\n3️⃣ [Dica real 3]\n\n{cta}"],
+["4Sex","K","Foto","26/07","Dia dos Avós 💛\n\nQuem é a avó ou o avô que marcou a sua vida? Conta nos comentários 👇"]]},
+{n:"Agosto",tema:"Dia dos Pais",datas:[["08/08","Dia dos Pais*"]],plano:{t:"Plano: Dia dos Pais · 08/08",s:["29/07 · Aquecimento: apresente as opções de presente pra eles","03/08 · Catálogo completo e como pedir","05/08 · Última chamada: data limite real de entrega","08/08 · No dia: homenagem, sem vender forte","09/08 · Pós: agradeça e mostre presentes entregues (com autorização)"]},posts:[
+["1Seg","A","Reels","29/07","Dia dos Pais chegando 👔\n\nJá pensou em {presente}?\n\nQual é o estilo do seu pai: discreto ou marcante? 👇\n\n{cta}","Dia dos Pais é no dia 8 💙\n\nAinda dá tempo de escolher {presente}. Me chama que eu te ajudo.\n\n{cta}"],
+["1Qua","L","Carrossel","03/08","Catálogo Dia dos Pais 🛍️\n\n{itens} pra presentear, com foto e valor.\n\n{cta}"],
+["1Sex","I","Carrossel","","Como escolher presente pro pai que 'não quer nada' 💭\n\n1️⃣ Observe o que ele já usa e gosta\n2️⃣ Escolha algo útil ou marcante, conforme o estilo\n3️⃣ Capriche na embalagem\n\nMe conta como ele é que eu indico 👇\n\n{cta}"],
+["2Seg","D","Foto","08/08","Feliz Dia dos Pais 💙\n\nPor todos os pais, e por quem faz o papel de pai.\n\nObrigada por me deixarem fazer parte dessa data 💛","Pai é quem cuida 💙\n\nFeliz Dia dos Pais a todos que fazem esse papel com amor.\n\nObrigada por me deixarem fazer parte 💛"],
+["3Qua","K","Stories","","Qual conselho de pai você nunca esqueceu? 💭\n\nMe conta aqui, eu quero ler 💛"],
+["4Sex","L","Carrossel","","Catálogo completo de volta 🛍️\n\nTudo com foto e valor.\n\n{cta}"]]},
+{n:"Setembro",tema:"Primavera e Dia do Cliente",datas:[["15/09","Dia do Cliente"],["22/09","Início da primavera (22 ou 23/09)"]],posts:[
+["1Seg","K","Foto","","Setembro: mês de agradecer a quem compra 💛\n\nCada pedido me faz acreditar mais no meu trabalho.\n\nObrigada de coração."],
+["2Qua","D","Foto","15/09","Dia do Cliente 💛\n\nObrigada a quem confia no meu trabalho.\n\n[Se você tiver um mimo real pra quem comprar, conte aqui. Se não, deixe só o agradecimento]\n\n{cta}","Hoje é Dia do Cliente 💛\n\nSem você, nada disso acontece. Obrigada pela confiança!\n\n{cta}"],
+["3Seg","A","Reels","20/09","Primavera chegando 🌸\n\nCores novas, ar novo, vontade de renovar.\n\nJá viu as novidades de {itens}? 👇\n\n{cta}"],
+["3Qua","L","Carrossel","","Catálogo de primavera 🌷\n\n{itens} com foto e valor.\n\n{cta}"],
+["3Sex","I","Carrossel","","Como renovar o seu dia a dia na primavera 🌼\n\n1️⃣ [Dica real 1]\n2️⃣ [Dica real 2]\n3️⃣ [Dica real 3]\n\n{cta}"],
+["4Sex","C","Stories","","Quer saber das novidades primeiro? 📲\n\nEntra na minha lista VIP no WhatsApp: aviso as novidades e as datas especiais antes de postar.\n\n{cta}"]]},
+{n:"Outubro",tema:"Professor, crianças e esquenta da Black Friday",datas:[["12/10","Dia das Crianças"],["15/10","Dia do Professor"],["Outubro","Outubro Rosa"]],posts:[
+["1Seg","K","Foto","","Outubro Rosa 🎗️\n\nUm lembrete de cuidado: marque os seus exames e cuide de você.\n\nAqui o assunto é carinho 💗"],
+["1Qua","L","Carrossel","15/10","Dia do Professor 🍎\n\n{presente}, pra agradecer quem ensina. Com foto e valor.\n\n{cta}"],
+["2Seg","A","Reels","12/10","Dia das Crianças 🎈\n\n{crianca}: já pensou?\n\nMe conta pra quem é que eu te ajudo.\n\n{cta}"],
+["3Qua","I","Carrossel","","Lista de presentes de Natal 🎄\n\nComece agora: escolher cedo tira a correria.\n\nMe conta pra quem são os presentes que eu indico.\n\n{cta}"],
+["4Seg","C","Stories","","Black Friday está chegando 🖤\n\nQuer saber primeiro? Entra na minha lista VIP no WhatsApp.\n\n{cta}"],
+["4Sex","L","Carrossel","","Catálogo atualizado 🛍️\n\nNatal chegando e as novidades de {itens} já estão no catálogo.\n\n{cta}"]]},
+{n:"Novembro",tema:"Black Friday e pré-Natal",datas:[["20/11","Consciência Negra (feriado)"],["26/11","Black Friday*"],["29/11","Cyber Monday"]],plano:{t:"Plano: Black Friday · 26/11",s:["08/11 · Aquecimento: convide pra lista VIP no WhatsApp","18/11 · Teaser: mostre produtos e diga que vem novidade","24/11 · Contagem: explique como vai funcionar (só se for real)","26/11 · No dia: apresente as condições reais, com passo a passo pra pedir","29/11 · Cyber Monday e pós: agradeça e responda quem ficou na dúvida"]},posts:[
+["1Seg","A","Reels","08/11","Black Friday está chegando 🖤\n\nJá separou o que quer?\n\n[Se fizer condição especial de verdade, adiante só o que for real. Se não, convide pra lista VIP]\n\n{cta}","Black Friday vem aí 🖤\n\nEntra na minha lista VIP no WhatsApp pra receber as novidades primeiro.\n\n{cta}"],
+["2Qua","C","Carrossel","18/11","Como vai funcionar a minha Black Friday 🖤\n\n[Descreva as condições reais: combos, frete, brinde, parcelamento]\n\nPassos pra pedir:\n1️⃣ Escolhe no catálogo\n2️⃣ Me chama\n3️⃣ Eu confirmo tudo\n\n{cta}"],
+["3Seg","A","Stories","24/11","Em breve tem novidade 🖤\n\n[Se for real, conte o que vem]\n\n{cta}"],
+["4Seg","D","Reels","26/11","Black Friday começou 🖤\n\n[Apresente a condição real]\n\nEscolhe no catálogo e me chama.\n\n{cta}","Chegou o dia 🖤\n\n[Apresente a condição real da Black Friday]\n\nMe chama pra garantir o seu.\n\n{cta}"],
+["4Qua","C","Stories","29/11","Cyber Monday 📲\n\n[Se ainda houver condição real, descreva. Se não, deixe: 'Ainda dá tempo de escolher e pedir']\n\n{cta}"],
+["4Sex","K","Foto","","Obrigada pela Black Friday 💛\n\n[Conte um número ou momento real: quantos pedidos, o que mais saiu]\n\nGratidão por tanto carinho."]]},
+{n:"Dezembro",tema:"Natal e Réveillon",datas:[["25/12","Natal*"],["31/12","Réveillon"]],plano:{t:"Plano: Natal · 25/12",s:["01/12 · Aquecimento: catálogo de Natal e lista de presentes","08/12 · Catálogo completo + data limite real de pedidos","15/12 · Última semana de pedidos (avise a data limite real)","24/12 · Mensagem de Natal, sem vender","26/12 · Pós: agradeça e mostre presentes entregues (com autorização)"]},posts:[
+["1Seg","A","Reels","01/12","Natal chegando 🎄\n\nPresente que emociona: já escolheu?\n\nMe conta pra quem é que eu indico {presente}.\n\n{cta}","Natal chegando 🎄\n\nPra presentear quem você ama: {presente}.\n\n{cta}"],
+["1Qua","L","Carrossel","08/12","Catálogo de Natal 🛍️\n\n{itens} com foto e valor, pra presentear com carinho.\n\n{cta}"],
+["2Qua","C","Stories","15/12","Pedidos pro Natal 📅\n\nMe chama até [sua data limite real] pra eu garantir a entrega.\n\n{cta}"],
+["3Seg","A","Reels","","Réveillon chegando ✨\n\nPra virar o ano com tudo novo: {presente}.\n\nQual vai ser o seu? 👇\n\n{cta}"],
+["3Sex","K","Foto","24/12","Feliz Natal 🎄\n\nQue seja um dia de paz, mesa cheia e coração tranquilo.\n\nObrigada por estar comigo esse ano 💛","Natal é sobre quem a gente ama 🎄\n\nDesejo a você um dia leve e uma mesa cheia de carinho 💛\n\nObrigada por 2027!"],
+["4Qua","K","Carrossel","30/12","Retrospectiva 2027 🥹\n\n[Mostre 3 momentos reais do ano: um pedido, uma entrega, uma conquista]\n\nObrigada por cada passo comigo. 2028 vem aí 💛"]]}
+];
+// Planos extras por nicho: [índice do mês, plano]
+const PL_PASCOA={t:"Plano: Páscoa · 28/03",s:["13/03 · Aquecimento: mostre o que você faz pra Páscoa e abra as encomendas","19/03 · Catálogo de Páscoa completo + data limite real de pedidos","24/03 · Última chamada de encomendas","28/03 · No dia: mensagem de Páscoa, sem vender","29/03 · Pós: agradeça e mostre entregas (com autorização)"]};
+const PL_CRIANCA={t:"Plano: Dia das Crianças · 12/10",s:["27/09 · Aquecimento: ideias pra festa ou presente","04/10 · Catálogo completo e como pedir","08/10 · Última chamada: data limite real","12/10 · No dia: mensagem carinhosa, sem vender","13/10 · Pós: mostre as entregas (com autorização)"]};
+const PL_JUNINA={t:"Plano: Festas Juninas · junho",s:["25/05 · Aquecimento: mostre o que você tem pro tema junino","03/06 · Catálogo junino + data limite real","14/06 · Semana das festas: lembre quem ainda não pediu","24/06 · São João: mensagem de festa","25/06 · Pós: agradeça e mostre as entregas"]};
+const PL_AULAS={t:"Plano: Volta às aulas · fevereiro",s:["25/01 · Aquecimento: mostre o que você tem pra volta às aulas","01/02 · Catálogo completo + como pedir","08/02 · Última chamada com data limite real","15/02 · Pós: agradeça e mostre entregas"]};
+const PL_NICHO={doces:[[2,PL_PASCOA],[5,PL_JUNINA],[9,PL_CRIANCA]],bolos:[[2,PL_PASCOA],[5,PL_JUNINA],[9,PL_CRIANCA]],festa:[[5,PL_JUNINA],[9,PL_CRIANCA]],papelaria:[[1,PL_AULAS],[9,PL_CRIANCA]],grafica:[[1,PL_AULAS],[2,PL_PASCOA]],artesanato:[[2,PL_PASCOA]],beleza:[],roupas:[],bolsas:[],semijoias:[],outro:[]};
+const TONS=["carinhoso e acolhedor","direto e profissional","divertido e leve","elegante e sofisticado"];
+const $=id=>document.getElementById(id);
+let ST={nicho:"artesanato",sexo:"f",cta:"whats",mes:0,tom:0,edits:{},vari:{},feitos:{},zap:"",nome:"",outro:""};
+try{const s=JSON.parse(localStorage.getItem("calUni27")||"null");if(s)ST=Object.assign(ST,s)}catch(e){}
+function salvar(){try{ST.outro=$("outroItens").value;localStorage.setItem("calUni27",JSON.stringify(ST))}catch(e){}}
+function adj(t){
+  t=t.replace(/🙋‍♀️/g,"🙋").replace(/💆‍♀️/g,"💆").replace(/💃/g,"✨");
+  if(ST.sexo==="m"){t=t.replace(/Obrigada/g,"Obrigado").replace(/obrigada/g,"obrigado").replace(/muito grata/g,"muito grato").replace(/\bgrata\b/g,"grato").replace(/animada/g,"animado")}
+  return t;
+}
+function itens(){return(ST.nicho==="outro"&&$("outroItens").value.trim())?$("outroItens").value.trim():NICHOS[ST.nicho].itens}
+function ctaTxt(){return "📲 Me chama no WhatsApp"}
+function fill(t,mi){
+  const n=NICHOS[ST.nicho],v=NV[ST.nicho];
+  const nome="essa novidade";
+  let r=t.replaceAll("{mes}",MESES[mi].n.toLowerCase()).replaceAll("{cta}",ctaTxt()).replaceAll("{itens}",itens()).replaceAll("{cliente}",n.cliente)
+   .replaceAll("{nome}",nome).replaceAll("{dif}",n.dif).replaceAll("{momento}",n.momento).replaceAll("{presente}",v.presente).replaceAll("{pascoa}",v.pascoa).replaceAll("{crianca}",v.crianca.charAt(0).toUpperCase()+v.crianca.slice(1))
+   .replaceAll("{preco}","__SEMPRECO__");
+  r=r.replace(/\n?__SEMPRECO__\n?/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  r=r.replace(/(^|\n|[.!?] )(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  return adj(r);
+}
+// Vagas do mês e opções de legenda
+const vagas=[];for(let s=1;s<=4;s++)DIAS.forEach(d=>vagas.push(s+d));
+function postsDo(mi){
+  const m=MESES[mi],mapa={};m.posts.forEach(p=>mapa[p[0]]=p);
+  return vagas.map((v,i)=>{
+    const d=v.slice(1);
+    if(mapa[v]){const p=mapa[v];return {slot:v,obj:p[1],fmt:p[2],dt:p[3],base:p[4],alt:p[5]||"",data:true}}
+    const o=DEFOBJ[d][(mi+(+v[0]))%DEFOBJ[d].length];
+    return {slot:v,obj:o,fmt:FMT[o],dt:"",data:false,seq:mi*12+i};
+  });
+}
+function opcoes(p,mi){
+  if(p.data)return [p.base].concat(p.alt?[p.alt]:[]);
+  const pool=((NT[ST.nicho]&&NT[ST.nicho][p.obj])||[]).concat(TF[p.obj]||[]);
+  const base=p.seq%pool.length;const k=ST.nicho+"|"+mi+"|"+p.slot;const off=ST.vari[k]||0;
+  return pool.slice(base).concat(pool.slice(0,base)).map((x,i,a)=>a[(i)%a.length]).slice(0,pool.length);
+}
+function textoDe(p,mi){
+  const k=ST.nicho+"|"+mi+"|"+p.slot;
+  if(ST.edits[k]!==undefined)return {txt:ST.edits[k],editado:true};
+  const ops=opcoes(p,mi);const off=(ST.vari[k]||0)%ops.length;
+  return {txt:fill(ops[off],mi),editado:false,n:ops.length};
+}
+function imgDe(p){return IMG[p.obj].replaceAll("{mostrar}",NV[ST.nicho].mostrar)}
+// Prompts
+function pLegenda(p,mi,atual){
+  const m=MESES[mi];
+  return adj("Você é social media de quem vende "+itens()+". Escreva 3 legendas DIFERENTES pro Instagram, em tom "+TONS[ST.tom]+".\n\nContexto: "+m.n+" "+ANO+" · "+m.tema+(p.dt?" · data de publicação "+p.dt:"")+".\nObjetivo do post: "+OBJ[p.obj]+" (estrutura AIDA: atenção, interesse, desejo, ação).\n\nLegenda atual, pra você variar o estilo sem copiar:\n"+atual+"\n\nRegras: máximo de 600 caracteres cada, poucos emojis, linguagem simples. Não invente promoção, prazo, número ou depoimento: onde faltar dado, deixe [entre colchetes].");
+}
+function pArte(p,mi){
+  const m=MESES[mi];const dataTxt=p.dt?"a data "+p.dt:"o mês de "+m.n;
+  return adj("Crie uma imagem de divulgação pra Instagram, vertical 4:5, para "+dataTxt+" ("+m.tema+") de quem vende "+itens()+".\n\nClima e cores: "+ARTE[mi]+".\nElementos: espaço limpo no centro pra eu colocar o texto depois, e "+NV[ST.nicho].mostrar+" como foco.\nEstilo: moderno, delicado e profissional, com boa iluminação, sem pessoas.\n\nIMPORTANTE: não escreva nenhum texto na imagem (o gerador costuma errar as letras). Eu coloco o texto no Canva.");
+}
+function pAno(){return adj("Você é social media de quem vende "+itens()+". Monte um calendário de conteúdo de Instagram pra "+ANO+" com 12 meses.\n\nPra cada mês: o tema, as datas comemorativas que fazem sentido pro meu nicho (com o dia certo de "+ANO+") e 12 ideias de posts (3 por semana), cada uma com: dia da semana, objetivo (atenção, interesse, desejo, conexão, produtos, objeção de preço ou ação), formato (reels, carrossel, foto ou stories) e a primeira frase da legenda.\n\nTom "+TONS[ST.tom]+". Eu não quero aparecer: foque em ideias que eu consiga fazer só com fotos do produto e das mãos. Não invente promoções, prazos ou depoimentos.")}
+function pMes(mi){const m=MESES[mi];return adj("Você é social media de quem vende "+itens()+". Monte o calendário do mês de "+m.n+" de "+ANO+" dia a dia, com um item por dia (do dia 1 ao último).\n\nDatas do mês: "+m.datas.map(d=>d[0]+" "+d[1].replace("*","")).join("; ")+".\nPra cada dia: o que postar (post, reels ou stories), o objetivo e a primeira frase da legenda. Misture conexão, produtos, dicas e venda, sem repetir a mesma ideia. Dê folga: marque 1 dia da semana como descanso.\n\nTom "+TONS[ST.tom]+". Eu não quero aparecer. Não invente promoções, prazos ou depoimentos: use [colchetes] onde faltar dado.")}
+function pImgMes(mi){const m=MESES[mi];return adj("Crie a imagem de um calendário bonito do mês de "+m.n+" de "+ANO+" pra Instagram, vertical 4:5, para quem vende "+itens()+".\n\nClima e cores: "+ARTE[mi]+".\nMostre a grade do mês com os dias da semana e destaque estas datas com um enfeite sutil: "+m.datas.map(d=>d[0]+" "+d[1].replace("*","")).join("; ")+".\nEstilo moderno, delicado e profissional. Se os números saírem errados, deixe só a grade e os enfeites que eu escrevo os números no Canva.")}
+function copiar(t,btn){
+  const fim=()=>{const o=btn.textContent;btn.textContent="Copiado ✓";btn.classList.add("ok");setTimeout(()=>{btn.textContent=o;btn.classList.remove("ok")},1800)};
+  const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();fim()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(fim,fb)}else{fb()}
+}
+function abrirGpt(t){window.open("https://chatgpt.com/?q="+encodeURIComponent(t),"_blank","noopener")}
+function chips(boxId,lista,val,fn){
+  const b=$(boxId);b.innerHTML="";
+  lista.forEach(([v,r])=>{const x=document.createElement("button");x.type="button";x.className="chip"+(val()===v?" on":"");x.textContent=r;x.onclick=()=>fn(v);b.appendChild(x)});
+}
+let gptGeral=null;
+function renderGpt(){
+  chips("gptGeral",[["ano","Calendário do ano todo"],["mes","Este mês, dia a dia"],["img","Imagem do calendário do mês"]],()=>gptGeral,v=>{gptGeral=v;renderGpt()});
+  const box=$("gptGeralSaida");
+  if(!gptGeral){box.style.display="none";return}
+  const t=gptGeral==="ano"?pAno():gptGeral==="mes"?pMes(ST.mes):pImgMes(ST.mes);
+  $("gptGeralTxt").textContent=t;box.style.display="block";
+  $("gptGeralCop").onclick=function(){copiar(t,this)};$("gptGeralAbr").onclick=()=>abrirGpt(t);
+}
+function dataEf(p,mi){
+  const m=mi;
+  if(p.dt){const [d,mm]=p.dt.split("/").map(Number);return {d,m:mm-1}}
+  const nth=+p.slot[0]-1,wd=DIANUM[p.slot.slice(1)];let c=-1;
+  const dias=new Date(ANO,mi+1,0).getDate();
+  for(let d=1;d<=dias;d++){if(new Date(ANO,mi,d).getDay()===wd){c++;if(c===nth)return{d,m:mi}}}
+  return null;
+}
+function render(){
+  chips("nichos",Object.keys(NICHOS).map(k=>[k,NICHOS[k].rot]),()=>ST.nicho,v=>{ST.nicho=v;salvar();render()});
+  $("outroBox").style.display=ST.nicho==="outro"?"block":"none";
+  chips("sexo",[["f","Vendedora"],["m","Vendedor"]],()=>ST.sexo,v=>{ST.sexo=v;salvar();render()});
+  chips("meses",MESES.map((m,i)=>[i,m.n]),()=>ST.mes,v=>{ST.mes=v;salvar();render();window.scrollTo({top:0,behavior:"smooth"})});
+  renderGpt();
+  const mi=ST.mes,m=MESES[mi],posts=postsDo(mi);
+  const box=$("mes");box.innerHTML="";
+  const h=document.createElement("h2");h.className="mes-tit";h.textContent=m.n+" "+ANO;box.appendChild(h);
+  const t=document.createElement("p");t.className="tema";t.textContent="Tema: "+m.tema;box.appendChild(t);
+  const dt=document.createElement("div");dt.className="datas";
+  m.datas.forEach(([d,n])=>{const s=document.createElement("span");const big=n.endsWith("*");s.className="data"+(big?" big":"");s.textContent=d+" · "+n.replace("*","");dt.appendChild(s)});box.appendChild(dt);
+  const planos=(m.plano?[m.plano]:[]).concat((PL_NICHO[ST.nicho]||[]).filter(x=>x[0]===mi).map(x=>x[1]));
+  planos.forEach(pl=>{
+    const d=document.createElement("details");d.className="plano";d.open=true;
+    const sm=document.createElement("summary");sm.textContent="📌 "+pl.t;d.appendChild(sm);
+    const ol=document.createElement("ol");pl.s.forEach(x=>{const li=document.createElement("li");li.textContent=x;ol.appendChild(li)});d.appendChild(ol);box.appendChild(d);
+  });
+  // grade do mês
+  const dias=new Date(ANO,mi+1,0).getDate(),ini=new Date(ANO,mi,1).getDay();
+  const mapaPost={},mapaData={};
+  posts.forEach(p=>{const e=dataEf(p,mi);if(e&&e.m===mi)(mapaPost[e.d]=mapaPost[e.d]||[]).push(p.slot)});
+  m.datas.forEach(([d])=>{const [dd,mm]=d.split("/").map(Number);if(mm-1===mi)mapaData[dd]=1});
+  const lg=document.createElement("div");lg.className="legenda-grade";lg.textContent="Calendário do mês: toque num dia com ponto pra ir até o post. Borda dourada = data comemorativa.";box.appendChild(lg);
+  const g=document.createElement("div");g.className="grade";
+  ["D","S","T","Q","Q","S","S"].forEach(x=>{const e=document.createElement("div");e.className="h";e.textContent=x;g.appendChild(e)});
+  for(let i=0;i<ini;i++){const e=document.createElement("div");e.className="d vazio";g.appendChild(e)}
+  for(let d=1;d<=dias;d++){const e=document.createElement("div");e.className="d"+(mapaPost[d]?" post":"")+(mapaData[d]?" data":"");e.textContent=d;
+    if(mapaPost[d]){const i=document.createElement("i");e.appendChild(i);e.onclick=()=>{const el=document.getElementById("p-"+mapaPost[d][0]);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}}
+    g.appendChild(e)}
+  box.appendChild(g);
+  const feitosMes=posts.filter(p=>ST.feitos[ST.nicho+"|"+mi+"|"+p.slot]).length;
+  const pr=document.createElement("div");pr.innerHTML='<div class="dica" style="margin:8px 0 2px"><b></b> posts marcados como postados</div><div class="prog"><i></i></div>';
+  pr.querySelector("b").textContent=feitosMes+" de "+posts.length;pr.querySelector("i").style.width=(feitosMes/posts.length*100)+"%";box.appendChild(pr);
+  let semAtual=0;
+  posts.forEach(p=>{
+    const sem=+p.slot[0];
+    if(sem!==semAtual){semAtual=sem;
+      const w=document.createElement("div");w.className="semana";w.textContent="Semana "+sem;box.appendChild(w);
+      const st=document.createElement("div");st.className="stor";st.textContent=STORIES[(sem-1+mi)%4];box.appendChild(st);}
+    const k=ST.nicho+"|"+mi+"|"+p.slot;
+    const card=document.createElement("div");card.className="post"+(ST.feitos[k]?" feito":"");card.id="p-"+p.slot;
+    const td=textoDe(p,mi);
+    const top=document.createElement("div");top.className="top";
+    const mk=(txt,c)=>{const s=document.createElement("span");s.className="tag "+(c||"");s.textContent=txt;top.appendChild(s)};
+    mk(p.slot.slice(1));mk(OBJ[p.obj]);mk(p.fmt,"fm");if(p.dt)mk("📌 publicar em "+p.dt,"dt");if(td.editado)mk("✏️ editada","ed");
+    card.appendChild(top);
+    const im=document.createElement("p");im.className="img";im.textContent="📷 O que mostrar: "+imgDe(p);card.appendChild(im);
+    const pre=document.createElement("pre");
+    const i=td.txt.indexOf("\n");const pri=i<0?td.txt:td.txt.slice(0,i);
+    const b=document.createElement("b");b.textContent=pri;pre.appendChild(b);pre.appendChild(document.createTextNode(i<0?"":td.txt.slice(i)));card.appendChild(pre);
+    const ac=document.createElement("div");ac.className="acoes";
+    const bc=document.createElement("button");bc.className="mini";bc.textContent="Copiar";bc.onclick=()=>copiar(td.txt,bc);ac.appendChild(bc);
+    const ops=opcoes(p,mi);
+    if(ops.length>1&&!td.editado){const bo=document.createElement("button");bo.className="mini";bo.textContent="Outra legenda";bo.onclick=()=>{ST.vari[k]=((ST.vari[k]||0)+1)%ops.length;salvar();render();document.getElementById("p-"+p.slot).scrollIntoView({block:"center"})};ac.appendChild(bo)}
+    const be=document.createElement("button");be.className="mini";be.textContent="Editar";ac.appendChild(be);
+    const bg=document.createElement("button");bg.className="mini gpt";bg.textContent="ChatGPT";ac.appendChild(bg);
+    const lb=document.createElement("label");lb.className="feitobox";const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!ST.feitos[k];
+    cb.onchange=()=>{ST.feitos[k]=cb.checked;salvar();render()};lb.appendChild(cb);lb.appendChild(document.createTextNode("Postei"));ac.appendChild(lb);
+    card.appendChild(ac);
+    const extra=document.createElement("div");card.appendChild(extra);
+    be.onclick=()=>{
+      extra.innerHTML="";const wrap=document.createElement("div");wrap.className="edbox";wrap.style.marginTop="10px";
+      const ta=document.createElement("textarea");ta.value=td.txt;wrap.appendChild(ta);
+      const row=document.createElement("div");row.className="acoes";row.style.marginTop="8px";
+      const s=document.createElement("button");s.className="mini";s.textContent="Salvar";s.onclick=()=>{ST.edits[k]=ta.value;salvar();render()};
+      const c=document.createElement("button");c.className="mini";c.textContent="Cancelar";c.onclick=()=>{extra.innerHTML=""};
+      row.appendChild(s);row.appendChild(c);
+      if(td.editado){const r=document.createElement("button");r.className="mini";r.textContent="Voltar ao original";r.onclick=()=>{delete ST.edits[k];salvar();render()};row.appendChild(r)}
+      wrap.appendChild(row);extra.appendChild(wrap);ta.focus();
+    };
+    bg.onclick=()=>{
+      extra.innerHTML="";const pb=document.createElement("div");pb.className="promptbox";
+      const sel=document.createElement("div");sel.className="chips";sel.style.marginBottom="8px";
+      const out=document.createElement("pre");const row=document.createElement("div");row.className="acoes";
+      const bc2=document.createElement("button");bc2.className="mini";bc2.textContent="Copiar prompt";
+      const ba=document.createElement("button");ba.className="mini gpt";ba.textContent="Abrir no ChatGPT";
+      let atual="leg";
+      const set=()=>{const txt=atual==="leg"?pLegenda(p,mi,td.txt):pArte(p,mi);out.textContent=txt;bc2.onclick=()=>copiar(txt,bc2);ba.onclick=()=>abrirGpt(txt);
+        [...sel.children].forEach((x,i)=>x.classList.toggle("on",(i===0)===(atual==="leg")))};
+      [["leg","Mais legendas"],["arte","Criar a arte"]].forEach(([v,r])=>{const x=document.createElement("button");x.type="button";x.className="chip";x.textContent=r;x.onclick=()=>{atual=v;set()};sel.appendChild(x)});
+      row.appendChild(bc2);row.appendChild(ba);pb.appendChild(sel);pb.appendChild(out);pb.appendChild(row);extra.appendChild(pb);set();
+    };
+    box.appendChild(card);
+  });
+}
+function montarPdf(todos){
+  const pa=$("printArea");pa.innerHTML="";
+  const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;pa.appendChild(e);return e};
+  add("h1","Calendário de Conteúdo "+ANO+" · "+NICHOS[ST.nicho].rot);
+  add("div","Três posts por semana com legenda pronta. Troque o que estiver entre [colchetes] por dado real.","t");
+  const lista=todos?MESES.map((_,i)=>i):[ST.mes];
+  lista.forEach((mi,kk)=>{
+    const m=MESES[mi];
+    add("h2",m.n+" "+ANO,kk===0?"primeiro":"");
+    add("div","Tema: "+m.tema+" · Datas: "+m.datas.map(d=>d[0]+" "+d[1].replace("*","")).join(" | "),"t");
+    const planos=(m.plano?[m.plano]:[]).concat((PL_NICHO[ST.nicho]||[]).filter(x=>x[0]===mi).map(x=>x[1]));
+    planos.forEach(pl=>{add("h3",pl.t);pl.s.forEach(x=>add("div",x,"t"))});
+    let s0=0;
+    postsDo(mi).forEach(p=>{
+      const s=+p.slot[0];if(s!==s0){s0=s;add("h3","Semana "+s)}
+      add("div",p.slot.slice(1)+" · "+OBJ[p.obj]+" · "+p.fmt+(p.dt?" · publicar em "+p.dt:"")+" · Mostrar: "+imgDe(p),"m");
+      add("div",textoDe(p,mi).txt,"p");
+    });
+  });
+  window.print();
+}
+$("pdfMes").onclick=()=>montarPdf(false);
+$("pdfAno").onclick=()=>montarPdf(true);
+$("outroItens").addEventListener("input",()=>{salvar();render()});
+$("outroItens").value=ST.outro||"";
+render();
+</script>
+</body>
+</html>
